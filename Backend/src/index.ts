@@ -93,8 +93,8 @@ sequelize
   .then(() => {
     // (async () => {
     //   UserModel.create({
-    //fullName:'Majid khan',
-    //     username: "admin@gmail.com",
+    //fullName:'Lone Ubaid',
+    //     username: "loneubaid2120@gmail.com",
     //     password:
     //       "$2a$10$FWFcKm8t0aiWFUbyo.LJMeIiz84VZGn4Ip.tBXWT1em.3FIfVJQem",
     //     role: "admin",

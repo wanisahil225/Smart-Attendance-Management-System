@@ -46,7 +46,7 @@ const Header = ({ isDarkMode = false }) => {
           } shadow-lg`}>
             <FaUserGraduate className={`${isDarkMode ? 'text-purple-300' : 'text-purple-600'}`} />
             <span className={`font-medium ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
-              NIELIT
+              Presedency College
             </span>
           </div>
 

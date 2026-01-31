@@ -181,7 +181,7 @@ const interval = setInterval(fetchPendingCounts, 2000);
           <div className="mb-2 md:mb-0 text-center md:text-left">
             <h3 className="text-lg font-bold">Student Attendance Management System</h3>
             <p className="text-sm mt-1">
-              &copy; {new Date().getFullYear()} NIELIT - All rights reserved
+              &copy; {new Date().getFullYear()} Presedency College - All rights reserved
             </p>
           </div>
           
