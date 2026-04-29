@@ -234,16 +234,7 @@ router.get('/pendingcounts', authenticateAdmin,async (req:any, res:any) => {
      const adminId = res.locals.user.id;
 
    const pendingLeaves = await LeaveApplicationModel.count({
-  where: { status: 'Pending' },
-  include: [
-    {
-      model: StudentModel,
-      where: {
-        adminId: adminId
-      },
-      required: true // This ensures INNER JOIN behavior
-    }
-  ]
+  where: { status: 'Pending' }
 });
 
 

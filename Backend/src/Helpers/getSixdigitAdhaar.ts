@@ -1,4 +1,4 @@
-export function getNextAadhaarDigits(aadhaarNumber:string, callsCount:number) {
+export function getNextAadhaarDigits(aadhaarNumber:string, callsCount:number): string {
   
   if (callsCount === 0) {
     return aadhaarNumber.toString().slice(0, 6);
@@ -10,7 +10,7 @@ export function getNextAadhaarDigits(aadhaarNumber:string, callsCount:number) {
     const randomDigits = Array.from({ length: 6 }, () =>
       Math.floor(Math.random() * 10)
     ).join("");
-    return +randomDigits;
+    return randomDigits;
   }
 }
 

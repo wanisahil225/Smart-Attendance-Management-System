@@ -9,13 +9,12 @@ import moment from "moment";
 import { authenticateAdmin } from "../../MiddleWare/Authenticate";
 const router = express.Router();
 
-router.get("/admin/approved",authenticateAdmin ,async (req: Request, res: Response) => {
+router.get("/admin/approved", authenticateAdmin, async (req: Request, res: Response) => {
   try {
     const { startDate, endDate, classId } = req.query;
-    
+
     const where: any = {
-      status: "approved",
-      adminId:res.locals.user.id
+      status: "approved"
     };
 
     // Date filter
@@ -28,20 +27,32 @@ router.get("/admin/approved",authenticateAdmin ,async (req: Request, res: Respon
       };
     }
 
-    // Class filter
-    if (classId) {
-      where['$student.class$'] = classId;
-    }
+    const { user } = res.locals;
+    const isSubAdmin = user && user.getDataValue('role') === 'sub-admin';
+    const adminId = isSubAdmin ? user.getDataValue('id') : undefined;
 
-    const leaveApplications = await LeaveApplicationModel.findAll({
+    const studentWhere = classId ? 
+      (isSubAdmin ? { class: classId, adminId } : { class: classId }) :
+      (isSubAdmin ? { adminId } : undefined);
+
+    let leaveApplications = await LeaveApplicationModel.findAll({
       where,
       include: {
         model: StudentModel,
-        attributes: ['id', 'studentName', 'class', 'email'],
-        where: classId ? { class: classId } : {}
+        as: 'student',
+        attributes: ['id', 'studentName', 'parentage', 'class', 'email', 'adminId'], // Added adminId
+        where: studentWhere,
+        required: true
       },
       order: [['startDate', 'DESC']],
     });
+
+    // In-memory strictly filter safeguards
+    if (isSubAdmin) {
+      leaveApplications = leaveApplications.filter((leave: any) => 
+        leave.student && leave.student.adminId === adminId
+      );
+    }
 
     res.json(leaveApplications);
   } catch (error) {
@@ -57,30 +68,41 @@ router.get("/classes", async (_req: Request, res: Response) => {
       attributes: [[sequelize.fn('DISTINCT', sequelize.col('class')), 'className']],
       order: [['class', 'ASC']]
     });
-    
+
     const classNames = classes.map(c => c.getDataValue('className'));
     res.json(classNames);
   } catch (error) {
+    // 'class' column may not exist in the Students table — return empty array
     console.error("Error fetching classes:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    res.json([]);
   }
 });
 router.get("/admin", authenticateAdmin, async (_req: Request, res: Response) => {
   try {
-     const adminId = res.locals.user.id;
-    const leaveApplications = await LeaveApplicationModel.findAll({
+    const { user } = res.locals;
+    const isSubAdmin = user && user.getDataValue('role') === 'sub-admin';
+    
+    let leaveApplications = await LeaveApplicationModel.findAll({
       where: {
-        status:'Pending'
+        status: 'Pending'
       },
       include: {
         model: StudentModel,
-        where: {
-          adminId: adminId
-        },
-        attributes: ['id', 'studentName', 'class', 'email'] // Add or modify fields as needed
+        as: 'student',
+        attributes: ['id', 'studentName', 'parentage', 'class', 'email', 'adminId'], // Added adminId
+        where: isSubAdmin ? { adminId: user.getDataValue('id') } : undefined,
+        required: true
       },
-      order: [['createdAt', 'DESC']], // Optional: show latest first
+      order: [['createdAt', 'DESC']],
     });
+
+    // In-memory strictly filter safeguards
+    if (isSubAdmin) {
+      const myId = user.getDataValue('id');
+      leaveApplications = leaveApplications.filter((leave: any) => 
+        leave.student && leave.student.adminId === myId
+      );
+    }
 
     res.json(leaveApplications);
   } catch (error) {
@@ -90,15 +112,15 @@ router.get("/admin", authenticateAdmin, async (_req: Request, res: Response) => 
 });
 router.get("/", validateStudentToken, async (_req: Request, res: Response) => {
   try {
-    const studentId =(_req as any)?.decoded.dataValues?.id;
-    console.log((_req as any).decoded.dataValues.id)
+    const studentId = (_req as any)?.decoded?.id;
+    console.log((_req as any).decoded.id)
     const leaveApplications = await LeaveApplicationModel.findAll({
       where: {
-      studentId:studentId
-    },
+        studentId: studentId
+      },
       include: {
         model: StudentModel,
-         
+        as: 'student',
       },
     });
     res.json(leaveApplications);
@@ -124,10 +146,10 @@ router.get("/:id", async (req: Request, res: Response) => {
 });
 
 // Create a new leave application
-router.post("/", validateStudentToken,async (req: Request, res: Response) => {
+router.post("/", validateStudentToken, async (req: Request, res: Response) => {
   const { startDate, endDate, reason } = req.body;
   try {
-    const studentId = (req as any)?.decoded.dataValues?.id;
+    const studentId = (req as any)?.decoded?.id;
     const newLeaveApplication = await LeaveApplicationModel.create({
       startDate,
       endDate,

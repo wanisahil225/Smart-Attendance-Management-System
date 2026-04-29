@@ -13,7 +13,8 @@ export const getClasses = async (req: Request, res: Response) => {
     }) as any;
     res.json(classes.map((c:any )=> c.class));
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching classes' });
+    console.error('Error fetching classes:', error);
+    res.json([]);
   }
 };
 export const todayReport = async (req: Request, res: Response, next: NextFunction) => {

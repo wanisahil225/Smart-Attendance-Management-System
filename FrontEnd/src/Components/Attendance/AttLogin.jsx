@@ -26,7 +26,7 @@ const AttendanceLogin = () => {
       setIsLoading(true);
       try {
         const response = await axios.post(
-          "http://localhost:1337/School/AttendaceLogin", 
+          "http://localhost:5000/School/AttendaceLogin", 
           values
         );
         localStorage.setItem('attendanceToken', response.data.token);

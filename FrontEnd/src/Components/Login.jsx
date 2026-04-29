@@ -103,14 +103,13 @@ const handleSubmit = async (e) => {
         email: formData.email,
         password: formData.password
       });
-      if(formData.email.toLowerCase() == 'admin@gmail.com'){
-        localStorage.setItem('isSuperAdmin',true)
+      if(data.data.restRecord && data.data.restRecord.role === 'admin'){
+        localStorage.setItem('isSuperAdmin', true)
       }
       localStorage.setItem('token', data.data.token);
       navigate("/Dashboard/");
     }
   } catch (error) {
-    debugger
     setApiError(error?.response?.data?.message || "Login failed. Please try again.");
   } finally {
     setLoading(false);
@@ -308,73 +307,111 @@ const resendOtp = async () => {
 };
 
   return (
-    <div className={`min-h-screen transition-all duration-500 ${
+    <div className={`h-screen overflow-hidden transition-all duration-500 ${
       isDarkMode 
-        ? 'bg-gradient-to-br from-gray-900 via-purple-900 to-indigo-900' 
-        : 'bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50'
+        ? 'bg-[#0a0a1a]' 
+        : 'bg-[#f5f7ff]'
     }`}>
       {/* Theme Toggle */}
-      <div className="absolute top-6 right-6 z-10">
+      <div className="absolute top-5 right-5 z-20">
         <button
           onClick={toggleTheme}
-          className={`p-3 rounded-full transition-all duration-300 hover:scale-110 ${
+          className={`p-2.5 rounded-xl transition-all duration-300 hover:scale-110 backdrop-blur-xl ${
             isDarkMode 
-              ? 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20' 
-              : 'bg-black/10 backdrop-blur-md text-gray-700 hover:bg-black/20'
+              ? 'bg-white/5 text-gray-300 hover:bg-white/10 border border-white/10' 
+              : 'bg-white/60 text-gray-600 hover:bg-white/80 border border-gray-200/50 shadow-sm'
           }`}
         >
           {isDarkMode ? (
-            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z" />
             </svg>
           ) : (
-            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
               <path d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" />
             </svg>
           )}
         </button>
       </div>
 
-      <div className="flex min-h-screen">
-        {/* Left Side - Visual */}
-        <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-600/90 to-blue-600/90"></div>
+      <div className="flex h-screen">
+        {/* Left Side - Premium Visual */}
+        <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden">
+          {/* Deep gradient background */}
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-700 via-purple-700 to-blue-800"></div>
           
-          {/* Animated Background Elements */}
-          <div className="absolute inset-0">
-            <div className="absolute top-20 left-20 w-32 h-32 bg-white/10 rounded-full animate-pulse"></div>
-            <div className="absolute bottom-32 right-32 w-48 h-48 bg-white/10 rounded-full animate-pulse delay-1000"></div>
-            <div className="absolute top-1/2 left-10 w-24 h-24 bg-white/10 rounded-full animate-pulse delay-500"></div>
-          </div>
+          {/* Mesh gradient overlay */}
+          <div className="absolute inset-0" style={{
+            background: 'radial-gradient(circle at 20% 80%, rgba(120,80,255,0.4) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(80,120,255,0.3) 0%, transparent 50%)'
+          }}></div>
+
+          {/* Dot grid pattern */}
+          <div className="absolute inset-0" style={{
+            backgroundImage: 'radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)',
+            backgroundSize: '20px 20px'
+          }}></div>
+
+          {/* Floating blobs */}
+          <div className="absolute w-64 h-64 rounded-full bg-white/5 blur-xl -top-20 -left-20" style={{animation: 'float 8s ease-in-out infinite'}}></div>
+          <div className="absolute w-48 h-48 rounded-full bg-white/5 blur-xl bottom-20 right-10" style={{animation: 'float 10s ease-in-out infinite reverse'}}></div>
 
           {/* Central Content */}
-          <div className="relative z-10 flex flex-col items-center justify-center text-white p-12">
-            <div className="text-center space-y-8">
-              {/* Logo/Icon */}
-              <div className="w-32 h-32 bg-white/20 backdrop-blur-lg rounded-3xl flex items-center justify-center mx-auto">
-                <svg className="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
-                  <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 8c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/>
+          <div className="relative z-10 flex flex-col items-center justify-center text-white p-8 w-full">
+            <div className="text-center space-y-6 max-w-sm">
+              {/* Logo */}
+              <div className="w-16 h-16 bg-white/10 backdrop-blur-lg rounded-2xl flex items-center justify-center mx-auto border border-white/10" style={{animation: 'float 4s ease-in-out infinite'}}>
+                <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" opacity="0.3"/>
+                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 2.18l7 3.12v5.7c0 4.83-3.23 9.36-7 10.57-3.77-1.21-7-5.74-7-10.57V6.3l7-3.12z"/>
                 </svg>
               </div>
 
-              <div className="space-y-4">
-                <h1 className="text-4xl font-bold">Welcome Back</h1>
-                <p className="text-xl text-white/80">
-                  Secure biometric attendance system for modern institutions
+              <div className="space-y-2">
+                <h1 className="text-2xl font-bold tracking-tight">Smart Biometric Attendance</h1>
+                <p className="text-sm text-white/50">
+                  Next-generation attendance management system
                 </p>
               </div>
 
-          
+              {/* Stats Cards */}
+              <div className="grid grid-cols-3 gap-3 pt-4">
+                <div className="bg-white/[0.06] backdrop-blur-lg rounded-xl p-3 border border-white/[0.08]">
+                  <p className="text-xl font-bold text-white">99.9%</p>
+                  <p className="text-[10px] text-white/40 mt-0.5">Accuracy</p>
+                </div>
+                <div className="bg-white/[0.06] backdrop-blur-lg rounded-xl p-3 border border-white/[0.08]">
+                  <p className="text-xl font-bold text-white">500+</p>
+                  <p className="text-[10px] text-white/40 mt-0.5">Schools</p>
+                </div>
+                <div className="bg-white/[0.06] backdrop-blur-lg rounded-xl p-3 border border-white/[0.08]">
+                  <p className="text-xl font-bold text-white">50K+</p>
+                  <p className="text-[10px] text-white/40 mt-0.5">Daily Scans</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Right Side - Login Form */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
-          <div className={`w-full max-w-md space-y-8 ${
+        <div className="w-full lg:w-[55%] flex items-center justify-center p-6 relative overflow-hidden">
+          {/* Background blobs for right side */}
+          <div className={`absolute w-96 h-96 rounded-full blur-[120px] -top-48 -right-48 ${
+            isDarkMode ? 'bg-purple-900/20' : 'bg-purple-200/30'
+          }`}></div>
+          <div className={`absolute w-96 h-96 rounded-full blur-[120px] -bottom-48 -left-48 ${
+            isDarkMode ? 'bg-blue-900/20' : 'bg-blue-200/30'
+          }`}></div>
+
+          <div className={`relative z-10 w-full max-w-md space-y-6 ${
             isDarkMode ? 'text-white' : 'text-gray-900'
           }`}>
+
+      <style>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-12px); }
+        }
+      `}</style>
             
             {!showForgotPassword ? (
               <>
@@ -397,7 +434,7 @@ const resendOtp = async () => {
                         <label className={`block text-sm font-medium mb-2 ${
                           isDarkMode ? 'text-gray-300' : 'text-gray-700'
                         }`}>
-                         Attendance Number
+                         Application ID
                         </label>
                         <input
                           type="number"
@@ -411,7 +448,7 @@ const resendOtp = async () => {
                               ? 'border-gray-600 bg-gray-800/50 text-white focus:border-purple-400 focus:ring-purple-400/20'
                               : 'border-gray-200 bg-white focus:border-purple-400 focus:ring-purple-200'
                           }`}
-                          placeholder="Enter your roll number"
+                          placeholder="Enter your Application ID"
                         />
                         {errors.rollNumber && (
                           <p className="text-red-500 text-sm mt-1">{errors.rollNumber}</p>

@@ -54,7 +54,7 @@ studentRouter.put("/Holiday/:id", putHoliday);
 studentRouter.get("/Holiday", getAllHolidays);
 studentRouter.post('/login', loginController)
 studentRouter.get("/Student/:id", getStudentById);
-studentRouter.put("/Student/:id", updateStudentById);
+studentRouter.put("/Student/:id", authenticateAdmin, updateStudentById);
 studentRouter.post(
   "/AttendaceLogin",
   loginAttendanceController

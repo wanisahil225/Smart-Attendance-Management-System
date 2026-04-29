@@ -1,57 +1,93 @@
-import  sequelize  from "../db/connection";
-import { DataTypes,UUIDV4 } from "sequelize";
-const StudentModel = sequelize.define("student", {
+import { DataTypes, UUIDV4 } from "sequelize";
+import sequelize from "../db/connection";
+
+const StudentModel = sequelize.define("Student", {
+
   id: {
     type: DataTypes.UUID,
     defaultValue: UUIDV4,
-    primaryKey: true,
+    primaryKey: true
   },
-  aadhaarNumber: {
-    type: DataTypes.STRING(12),
-    allowNull: false,
-    unique: true,
-  },
+
   studentName: {
-    type: DataTypes.STRING,
-    allowNull: false,
+    type: DataTypes.STRING
   },
+
+  name: {
+    type: DataTypes.STRING
+  },
+
+  aadhaarNumber: {
+    type: DataTypes.STRING,
+    unique: true
+  },
+
   parentage: {
-    type: DataTypes.STRING,
-    allowNull: false,
+    type: DataTypes.STRING
   },
+
   class: {
-    type: DataTypes.STRING,
-    allowNull: false,
+    type: DataTypes.STRING
   },
+
+  semester: {
+    type: DataTypes.INTEGER
+  },
+
+  gender: {
+    type: DataTypes.STRING
+  },
+
   phone: {
-    type: DataTypes.STRING(10),
-    allowNull: false,
+    type: DataTypes.STRING,
+    unique: true
   },
+
   email: {
     type: DataTypes.STRING,
-    allowNull: false,
-    // unique: true,
-    // validate: {
-    //   isEmail: true,
-    // },
+    unique: true
   },
+
   address: {
-    type: DataTypes.TEXT,
-    allowNull: false,
+    type: DataTypes.STRING
   },
+
+  guardianFirstName: {
+    type: DataTypes.STRING
+  },
+
+  guardianLastName: {
+    type: DataTypes.STRING
+  },
+
+  guardianPhone: {
+    type: DataTypes.STRING
+  },
+
+  guardianEmail: {
+    type: DataTypes.STRING
+  },
+
+  guardianAddress: {
+    type: DataTypes.STRING
+  },
+
   isoTemplate: {
-    type: DataTypes.TEXT,
-    allowNull: false,
+    type: DataTypes.TEXT
   },
+
   profileImage: {
-    type: DataTypes.TEXT,
-    allowNull: true,
+    type: DataTypes.TEXT
   },
+
   adminId: {
-    type:DataTypes.UUID,
-     references: {
-      model: 'userLogins',  // must match the tableName in UserLogin
-      key: 'id'
-  }}
+    type: DataTypes.UUID
+  },
+
+  userLoginId: {
+    type: DataTypes.UUID
+  }
+
 });
+
 export default StudentModel;

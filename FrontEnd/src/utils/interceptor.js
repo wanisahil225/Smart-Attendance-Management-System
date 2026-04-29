@@ -2,7 +2,7 @@ import axios from "axios";
 
 // Create an Axios instance
 export const apiInstance = axios.create({
-  baseURL: "http://localhost:1337", // Replace with your API base URL
+  baseURL: "http://localhost:5000", // Replace with your API base URL
 });
  
 apiInstance.interceptors.request.use(

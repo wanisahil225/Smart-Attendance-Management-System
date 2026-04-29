@@ -43,8 +43,8 @@ const DailyReport = ({ isDarkMode }) => {
     
     // Format data for Excel
     const excelData = data.map(student => ({
-      "Name": student.student?.studentName || "N/A",
-      "Parentage": student.student?.parentage || "N/A",
+      "Name": student.Student?.studentName || student.student?.studentName || "N/A",
+      "Last Name": student.Student?.parentage || student.student?.parentage || "N/A",
       "In Time": student.InTime ? moment(student.InTime).format("YYYY-MM-DD hh:mm:ss A") : "N/A",
       "Out Time": student.outTime ? moment(student.outTime).format("YYYY-MM-DD hh:mm:ss A") : "N/A"
     }));
@@ -151,7 +151,7 @@ const DailyReport = ({ isDarkMode }) => {
                     : 'bg-purple-100 text-purple-800'
                 }`}>
                   <th className="text-left py-4 px-4 font-semibold">Name</th>
-                  <th className="text-left py-4 px-4 font-semibold">Parentage</th>
+                  <th className="text-left py-4 px-4 font-semibold">Last Name</th>
                   <th className="text-left py-4 px-4 font-semibold">In Time</th>
                   <th className="text-left py-4 px-4 font-semibold">Out Time</th>
                 </tr>
@@ -174,8 +174,8 @@ const DailyReport = ({ isDarkMode }) => {
                         : 'border-gray-200'
                     }`}
                   >
-                    <td className="py-3 px-4 font-medium">{student.student?.studentName || "N/A"}</td>
-                    <td className="py-3 px-4">{student.student?.parentage || "N/A"}</td>
+                    <td className="py-3 px-4 font-medium">{student.Student?.studentName || student.student?.studentName || "N/A"}</td>
+                    <td className="py-3 px-4">{student.Student?.parentage || student.student?.parentage || "N/A"}</td>
                     <td className="py-3 px-4">
                       {student.InTime 
                         ? moment(student.InTime).format("YYYY-MM-DD hh:mm:ss A")

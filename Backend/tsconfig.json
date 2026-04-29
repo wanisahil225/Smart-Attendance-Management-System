@@ -3,10 +3,12 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "baseUrl": "src",
+    "rootDir": "src",
     "outDir": "dist",
     "sourceMap": true,
-    "noImplicitAny": true,
-
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "noImplicitAny": true
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*"]
 }

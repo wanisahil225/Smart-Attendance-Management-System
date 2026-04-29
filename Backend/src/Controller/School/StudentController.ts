@@ -90,6 +90,30 @@ export const registerStudent = async (
   next: NextFunction
 ) => {
   try {
+    // Check for duplicate Aadhaar number
+    const existingAadhaar = await StudentModel.findOne({
+      where: { aadhaarNumber: req.body.aadhaarNumber }
+    });
+    if (existingAadhaar) {
+      return res.status(409).json({ message: "A student with this Aadhaar number already exists." });
+    }
+
+    // Check for duplicate email
+    const existingEmail = await StudentModel.findOne({
+      where: { email: req.body.email }
+    });
+    if (existingEmail) {
+      return res.status(409).json({ message: "A student with this email address already exists." });
+    }
+
+    // Check for duplicate phone
+    const existingPhone = await StudentModel.findOne({
+      where: { phone: req.body.phone }
+    });
+    if (existingPhone) {
+      return res.status(409).json({ message: "A student with this phone number already exists." });
+    }
+
     let i = 0;
     let adhaarNumber;
     do {
@@ -105,7 +129,7 @@ export const registerStudent = async (
       i += 1;
     } while (i < 5);
     req.body.aadhaarNumber = adhaarNumber?.toString();
-    console.log("Adhaar number: ", adhaarNumber)
+    console.log("Final aadhaarNumber being stored:", req.body.aadhaarNumber, "type:", typeof req.body.aadhaarNumber);
     // const id = res.locals.user.id;
     console.log(adhaarNumber)
     const response = await StudentModel.create({
@@ -120,10 +144,12 @@ export const registerStudent = async (
         adminId: res.locals.user.id
     };
     await studentLoginModel.create(data);
-    return res.status(200).json(response);
+    console.log("Registration successful. Application ID:", adhaarNumber?.toString());
+    return res.status(200).json({ message: "Student registered successfully", aadhaarNumber: adhaarNumber?.toString(), student: response });
   } catch (error: unknown) {
-    console.log(error)
-    next(error);
+    console.log("Registration error:", error);
+    const errorMessage = error instanceof Error ? error.message : "Registration failed";
+    return res.status(500).json({ message: errorMessage });
   }
 };
 export const deleteStudent =async (req: Request, res: Response, next: NextFunction) => {
@@ -145,11 +171,13 @@ export const deleteStudent =async (req: Request, res: Response, next: NextFuncti
 export const getStudent = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { aadhaarNumber } = req.params;
+    console.log("Looking up student with aadhaarNumber:", aadhaarNumber);
 
     const student = await StudentModel.findOne({
-      where: { aadhaarNumber },
-      attributes: ["isoTemplate","id"],
+      where: { aadhaarNumber: String(aadhaarNumber) },
+      attributes: ["isoTemplate","id","studentName","parentage","aadhaarNumber"],
     });
+    console.log("Student lookup result:", student ? "found" : "not found");
     if (!student)
       return res.status(404).json({message:'Invalid attendance Id'})
     return res.status(200).json({message:'Record found Successfully!!!',student})
@@ -188,14 +216,19 @@ export const updateStudentById = async (req: Request, res: Response, next: NextF
     const id = req.params.id;
     const studentRecord = await StudentModel.findByPk(id);
     if (studentRecord) {
-      const userLoggedId = studentRecord.getDataValue('userLoginId');
-        const userLoginId = res.locals.user.id;
-      if (userLoggedId != userLoginId) {
-        return res.status(401).json({ message: 'Should doesn"t to your school' })
+      const studentAdminId = studentRecord.getDataValue('adminId');
+      const currentAdminId = res.locals.user.id;
+      if (studentAdminId && studentAdminId != currentAdminId) {
+        return res.status(401).json({ message: 'This student does not belong to your school' })
       }
+      
+      if (req.body.aadhaarNumber) {
+        req.body.aadhaarNumber = req.body.aadhaarNumber.substring(0, 6);
+      }
+      
       studentRecord.set(req.body);
       await studentRecord.save();
-      return res.json({message:'Updated Successfly'})
+      return res.json({message:'Updated Successfully'})
     } else {
       return res.status(404).json({message:'Invalid student Id'})
     }
@@ -234,7 +267,7 @@ export const studentPresentToday = async (req: Request, res: Response, next: Nex
 // Get monthly attendance for a student
 export const getMonthlyAttendance = async (req: Request, res: Response) => {
   try {
-    const studentId = (req as any).decoded.dataValues.id;
+    const studentId = (req as any).decoded.id;
     const { year, month } = req.query;
 
     // Validate required parameters
@@ -444,7 +477,7 @@ export const getMonthlyAttendance = async (req: Request, res: Response) => {
 // Download attendance as CSV
 export const downloadAttendanceCSV = async (req: Request, res: Response) => {
   try {
-    const studentId = (req as any).decoded.dataValues.id;
+    const studentId = (req as any).decoded.id;
     const { year, month } = req.query;
 
     // Validate required parameters

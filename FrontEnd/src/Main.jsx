@@ -2,6 +2,7 @@ import React from 'react'
 import {
   createBrowserRouter,
   RouterProvider,
+  Navigate,
 } from "react-router-dom";
 import Login from './Components/Login';
 import { Layout } from "./Components/Dashboard/layout";
@@ -23,6 +24,7 @@ import StudentAnnouncements from './Pages/student/StudentAnnouncements';
 import StudentAttendance from './Pages/student/StudentAttendance';
 import MonthlyReport from './Pages/MonthlyReport';
 import AdminManagement from './Pages/AdminManagement';
+import TimetableManagement from './Components/School/TimetableManagement';
 const Main = () => {
   // const navigate = useNavigate();
   const isAuthenticated = () => {
@@ -67,6 +69,10 @@ const Main = () => {
       element: <Layout />,
       children: [
         {
+          index: true,
+          element: <Navigate to="Ana" replace />,
+        },
+        {
           path: "Ana",
           element: <Analytics />,
         },
@@ -109,6 +115,10 @@ const Main = () => {
         {
           path:'announcements',
           element:<Announcements/>
+        },
+        {
+          path: "Timetable",
+          element: <TimetableManagement />,
         }
 
         // Add more children routes as needed

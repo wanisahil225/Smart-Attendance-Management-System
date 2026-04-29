@@ -29,7 +29,7 @@ const Header = ({ isDarkMode = false }) => {
             <h1 className={`text-xl md:text-2xl font-bold ${
               isDarkMode ? 'text-white' : 'text-gray-800'
             }`}>
-              School Attendance
+              Smart Attendance
             </h1>
             <p className={`text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
               Biometric Management System
@@ -46,7 +46,7 @@ const Header = ({ isDarkMode = false }) => {
           } shadow-lg`}>
             <FaUserGraduate className={`${isDarkMode ? 'text-purple-300' : 'text-purple-600'}`} />
             <span className={`font-medium ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
-              Presedency College
+              Presidency College
             </span>
           </div>
 

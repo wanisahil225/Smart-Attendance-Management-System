@@ -16,6 +16,8 @@ const AttendanceChart = ({ data }) => {
         return '#2196F3'; // Blue
       case 'sunday':
         return '#9C27B0'; // Purple
+      case 'upcoming':
+        return '#E0E0E0'; // Light gray
       default:
         return '#9E9E9E'; // Gray
     }
@@ -33,6 +35,8 @@ const AttendanceChart = ({ data }) => {
         return 'Holiday';
       case 'sunday':
         return 'Sunday';
+      case 'upcoming':
+        return 'Upcoming';
       default:
         return 'Unknown';
     }
@@ -74,6 +78,23 @@ const AttendanceChart = ({ data }) => {
       </Legend>
       
       <CalendarGrid>
+        {/* Day of week headers */}
+        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((dayLabel) => (
+          <DayHeader key={dayLabel} style={{ justifyContent: 'center', fontWeight: 'bold', color: '#666', fontSize: '0.85rem' }}>
+            <DayName>{dayLabel}</DayName>
+          </DayHeader>
+        ))}
+        {/* Empty cells for offset */}
+        {data.length > 0 && (() => {
+          const firstDate = new Date(data[0].Date);
+          // getDay() returns 0=Sun, we want Mon=0, so (getDay()+6)%7
+          const offset = (firstDate.getDay() + 6) % 7;
+          const emptyCells = [];
+          for (let i = 0; i < offset; i++) {
+            emptyCells.push(<div key={`empty-${i}`} />);
+          }
+          return emptyCells;
+        })()}
         {data.map((item, index) => {
           const date = new Date(item.Date);
           const dayOfMonth = date.getDate();
@@ -147,8 +168,8 @@ const AttendanceChart = ({ data }) => {
 // Main Component
 const StudentHomePage = () => {
   const [data, setData] = useState([]);
-  const [selectedYear, setSelectedYear] = useState("2025");
-  const [selectedMonth, setSelectedMonth] = useState("07");
+  const [selectedYear, setSelectedYear] = useState(String(new Date().getFullYear()));
+  const [selectedMonth, setSelectedMonth] = useState(String(new Date().getMonth() + 1).padStart(2, '0'));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   

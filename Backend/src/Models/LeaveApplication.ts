@@ -33,5 +33,5 @@ const LeaveApplicationModel = sequelize.define(
     tableName: "LeaveApplication",  
   }
 );
-LeaveApplicationModel.belongsTo(StudentModel, { foreignKey: "studentId" });
+LeaveApplicationModel.belongsTo(StudentModel, { foreignKey: "studentId", as: "student" });
 export default LeaveApplicationModel;

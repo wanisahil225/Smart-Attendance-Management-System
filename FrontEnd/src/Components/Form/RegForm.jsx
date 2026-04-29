@@ -30,10 +30,27 @@ const validationSchema = Yup.object({
     .required('Student name is required')
     .max(30, "Student name should not exceed 30 characters")
     .matches(/^[a-zA-Z\s]+$/, "Student name should contain only letters"),
-  class: Yup.string().required("Class selection is required"),
+  class: Yup.string().required("Program is required"),
+  semester: Yup.string().required("Semester is required"),
+  gender: Yup.string().required("Gender is required"),
   parentage: Yup.string()
-    .required("Parentage is required")
-    .max(50, "Parentage should not exceed 50 characters"),
+    .required("Last name is required")
+    .max(50, "Last name should not exceed 50 characters"),
+  guardianFirstName: Yup.string()
+    .required("Guardian first name is required")
+    .max(50, "Should not exceed 50 characters")
+    .matches(/^[a-zA-Z\s]+$/, "Should contain only letters"),
+  guardianLastName: Yup.string()
+    .required("Guardian last name is required")
+    .max(50, "Should not exceed 50 characters")
+    .matches(/^[a-zA-Z\s]+$/, "Should contain only letters"),
+  guardianPhone: Yup.string()
+    .required("Guardian phone number is required")
+    .matches(/^\d{10}$/, "Phone number must be exactly 10 digits"),
+  guardianEmail: Yup.string()
+    .email("Please enter a valid email address"),
+  guardianAddress: Yup.string()
+    .max(200, "Should not exceed 200 characters"),
   aadhaarNumber: Yup.string()
     .required("Aadhaar number is required")
     .matches(/^\d{12}$/, "Aadhaar must be exactly 12 digits"),
@@ -106,9 +123,16 @@ const RegForm = () => {
     class: "",
     parentage: "",
     aadhaarNumber: "",
+    semester: "",
+    gender: "",
     phone: "",
     address: "",
     email: "",
+    guardianFirstName: "",
+    guardianLastName: "",
+    guardianPhone: "",
+    guardianEmail: "",
+    guardianAddress: "",
     isoTemplate: ''
   });
 
@@ -145,11 +169,13 @@ const RegForm = () => {
           progress: undefined,
           theme: "light",
         });
-        setSuccessResp({ show: true, ApplicationId: res.data.aadhaarNumber });
+        console.log("Registration response:", res.data);
+        setSuccessResp({ show: true, ApplicationId: res.data.aadhaarNumber || res.data.student?.aadhaarNumber || "N/A" });
       }
     } catch (error) {
       console.error(error);
-      toast.error("❌ Registration failed. Please try again.", {
+      const errorMessage = error?.response?.data?.message || "Registration failed. Please try again.";
+      toast.error(`❌ ${errorMessage}`, {
         position: "top-right",
         autoClose: 5000,
         hideProgressBar: false,
@@ -239,7 +265,7 @@ const RegForm = () => {
           onSubmit={handleSubmit}
           enableReinitialize={true}
         >
-          {({ setFieldValue, setFieldError, isSubmitting, errors, touched }) => (
+          {({ setFieldValue, setFieldError, isSubmitting, errors, touched, values }) => (
             <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
               {/* Header */}
               <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-8 py-12 text-center">
@@ -255,183 +281,216 @@ const RegForm = () => {
               <div className="p-8">
                 <Form className="space-y-8">
                   {/* Personal Information Section */}
-                  <div className="bg-gray-50 rounded-xl p-6">
-                    <h2 className="text-xl font-semibold text-gray-800 mb-6 flex items-center">
-                      <div className="w-2 h-6 bg-blue-500 rounded-full mr-3"></div>
+                  <div className="bg-gray-50 rounded-xl p-4">
+                    <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                      <div className="w-2 h-5 bg-blue-500 rounded-full mr-2"></div>
                       Personal Information
                     </h2>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {/* Student Name */}
-                      <div className="space-y-2">
-                        <label className="block text-sm font-semibold text-gray-700">
-                          Student Name *
-                        </label>
-                        <Field
-                          type="text"
-                          placeholder="Enter full name"
-                          name="studentName"
-                          className={`w-full px-4 py-3 rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
-                            errors.studentName && touched.studentName
-                              ? 'border-red-300 focus:border-red-500'
-                              : 'border-gray-200 focus:border-blue-500'
-                          }`}
-                        />
-                        <ErrorMessage
-                          name="studentName"
-                          component="div"
-                          className="text-red-500 text-sm font-medium"
-                        />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {/* First Name */}
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">First Name *</label>
+                        <Field type="text" placeholder="Enter first name" name="studentName"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.studentName && touched.studentName ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="studentName" component="div" className="text-red-500 text-xs" />
                       </div>
 
-                      {/* Class */}
-                      <div className="space-y-2">
-                        <label className="block text-sm font-semibold text-gray-700">
-                          Class *
-                        </label>
-                        <Field
-                          as="select"
-                          name="class"
-                          className={`w-full px-4 py-3 rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
-                            errors.class && touched.class
-                              ? 'border-red-300 focus:border-red-500'
-                              : 'border-gray-200 focus:border-blue-500'
-                          }`}
-                        >
-                          <option value="" disabled className="text-gray-500">
-                            Select class
-                          </option>
-                          <option value="9th">9th Grade</option>
-                          <option value="10th">10th Grade</option>
-                          <option value="11th">11th Grade</option>
-                          <option value="12th">12th Grade</option>
+                      {/* Last Name */}
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Last Name *</label>
+                        <Field type="text" name="parentage" placeholder="Enter last name"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.parentage && touched.parentage ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="parentage" component="div" className="text-red-500 text-xs" />
+                      </div>
+
+                      {/* Gender */}
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Gender *</label>
+                        <Field as="select" name="gender"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.gender && touched.gender ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`}>
+                          <option value="" disabled>Select</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Other">Other</option>
                         </Field>
-                        <ErrorMessage
-                          name="class"
-                          component="div"
-                          className="text-red-500 text-sm font-medium"
-                        />
+                        <ErrorMessage name="gender" component="div" className="text-red-500 text-xs" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                      {/* Program & Section */}
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Program & Section *</label>
+                        <Field as="select" name="class"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.class && touched.class ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`}>
+                          <option value="" disabled>Select</option>
+                          <optgroup label="BCA">
+                            <option value="BCA-A">BCA - Sec A</option>
+                            <option value="BCA-B">BCA - Sec B</option>
+                            <option value="BCA-C">BCA - Sec C</option>
+                            <option value="BCA-D">BCA - Sec D</option>
+                          </optgroup>
+                          <optgroup label="BBA">
+                            <option value="BBA-A">BBA - Sec A</option>
+                            <option value="BBA-B">BBA - Sec B</option>
+                            <option value="BBA-C">BBA - Sec C</option>
+                            <option value="BBA-D">BBA - Sec D</option>
+                          </optgroup>
+                          <optgroup label="BA">
+                            <option value="BA-A">BA - Sec A</option>
+                            <option value="BA-B">BA - Sec B</option>
+                            <option value="BA-C">BA - Sec C</option>
+                            <option value="BA-D">BA - Sec D</option>
+                          </optgroup>
+                          <optgroup label="MCA">
+                            <option value="MCA-A">MCA - Sec A</option>
+                            <option value="MCA-B">MCA - Sec B</option>
+                            <option value="MCA-C">MCA - Sec C</option>
+                            <option value="MCA-D">MCA - Sec D</option>
+                          </optgroup>
+                        </Field>
+                        <ErrorMessage name="class" component="div" className="text-red-500 text-xs" />
                       </div>
 
-                      {/* Parentage */}
-                      <div className="space-y-2">
-                        <label className="block text-sm font-semibold text-gray-700">
-                          Parent/Guardian Name *
-                        </label>
-                        <Field
-                          type="text"
-                          name="parentage"
-                          placeholder="Enter parent/guardian name"
-                          className={`w-full px-4 py-3 rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
-                            errors.parentage && touched.parentage
-                              ? 'border-red-300 focus:border-red-500'
-                              : 'border-gray-200 focus:border-blue-500'
-                          }`}
-                        />
-                        <ErrorMessage
-                          name="parentage"
-                          component="div"
-                          className="text-red-500 text-sm font-medium"
-                        />
+                      {/* Semester */}
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Semester *</label>
+                        <Field as="select" name="semester"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.semester && touched.semester ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`}>
+                          <option value="" disabled>Select</option>
+                          <option value="1">Semester I</option>
+                          <option value="2">Semester II</option>
+                          <option value="3">Semester III</option>
+                          <option value="4">Semester IV</option>
+                          {!values.class?.startsWith('MCA') && (
+                            <>
+                              <option value="5">Semester V</option>
+                              <option value="6">Semester VI</option>
+                            </>
+                          )}
+                        </Field>
+                        <ErrorMessage name="semester" component="div" className="text-red-500 text-xs" />
                       </div>
                     </div>
                   </div>
 
-                  {/* Contact Information Section */}
-                  <div className="bg-gray-50 rounded-xl p-6">
-                    <h2 className="text-xl font-semibold text-gray-800 mb-6 flex items-center">
-                      <div className="w-2 h-6 bg-green-500 rounded-full mr-3"></div>
-                      Contact Information
+                  {/* Parent / Guardian Information Section */}
+                  <div className="bg-gray-50 rounded-xl p-4">
+                    <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                      <div className="w-2 h-5 bg-orange-500 rounded-full mr-2"></div>
+                      Parent / Guardian Information
                     </h2>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {/* Guardian First Name */}
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">First Name *</label>
+                        <Field type="text" name="guardianFirstName" placeholder="Enter first name"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.guardianFirstName && touched.guardianFirstName ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="guardianFirstName" component="div" className="text-red-500 text-xs" />
+                      </div>
+
+                      {/* Guardian Last Name */}
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Last Name *</label>
+                        <Field type="text" name="guardianLastName" placeholder="Enter last name"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.guardianLastName && touched.guardianLastName ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="guardianLastName" component="div" className="text-red-500 text-xs" />
+                      </div>
+
+                      {/* Guardian Phone */}
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Phone Number *</label>
+                        <Field type="tel" name="guardianPhone" placeholder="Enter 10-digit phone number"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.guardianPhone && touched.guardianPhone ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="guardianPhone" component="div" className="text-red-500 text-xs" />
+                      </div>
+
+                      {/* Guardian Email */}
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Email Address</label>
+                        <Field type="email" name="guardianEmail" placeholder="Enter email address"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.guardianEmail && touched.guardianEmail ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="guardianEmail" component="div" className="text-red-500 text-xs" />
+                      </div>
+
+                      {/* Guardian Address */}
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Address</label>
+                        <Field type="text" name="guardianAddress" placeholder="Enter guardian address"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.guardianAddress && touched.guardianAddress ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="guardianAddress" component="div" className="text-red-500 text-xs" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Student Contact Information Section */}
+                  <div className="bg-gray-50 rounded-xl p-4">
+                    <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                      <div className="w-2 h-5 bg-green-500 rounded-full mr-2"></div>
+                      Student Contact Information
+                    </h2>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       {/* Phone */}
-                      <div className="space-y-2">
-                        <label className="block text-sm font-semibold text-gray-700">
-                          Phone Number *
-                        </label>
-                        <Field
-                          type="tel"
-                          name="phone"
-                          placeholder="Enter 10-digit phone number"
-                          className={`w-full px-4 py-3 rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
-                            errors.phone && touched.phone
-                              ? 'border-red-300 focus:border-red-500'
-                              : 'border-gray-200 focus:border-blue-500'
-                          }`}
-                        />
-                        <ErrorMessage
-                          name="phone"
-                          component="div"
-                          className="text-red-500 text-sm font-medium"
-                        />
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Phone Number *</label>
+                        <Field type="tel" name="phone" placeholder="Enter 10-digit phone number"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.phone && touched.phone ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="phone" component="div" className="text-red-500 text-xs" />
                       </div>
 
                       {/* Email */}
-                      <div className="space-y-2">
-                        <label className="block text-sm font-semibold text-gray-700">
-                          Email Address *
-                        </label>
-                        <Field
-                          type="email"
-                          name="email"
-                          placeholder="Enter email address"
-                          className={`w-full px-4 py-3 rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
-                            errors.email && touched.email
-                              ? 'border-red-300 focus:border-red-500'
-                              : 'border-gray-200 focus:border-blue-500'
-                          }`}
-                        />
-                        <ErrorMessage
-                          name="email"
-                          component="div"
-                          className="text-red-500 text-sm font-medium"
-                        />
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Email Address *</label>
+                        <Field type="email" name="email" placeholder="Enter email address"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.email && touched.email ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="email" component="div" className="text-red-500 text-xs" />
                       </div>
 
                       {/* Aadhaar Number */}
-                      <div className="space-y-2">
-                        <label className="block text-sm font-semibold text-gray-700">
-                          Aadhaar Number *
-                        </label>
-                        <Field
-                          type="text"
-                          name="aadhaarNumber"
-                          placeholder="Enter 12-digit Aadhaar number"
-                          className={`w-full px-4 py-3 rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
-                            errors.aadhaarNumber && touched.aadhaarNumber
-                              ? 'border-red-300 focus:border-red-500'
-                              : 'border-gray-200 focus:border-blue-500'
-                          }`}
-                        />
-                        <ErrorMessage
-                          name="aadhaarNumber"
-                          component="div"
-                          className="text-red-500 text-sm font-medium"
-                        />
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Aadhaar Number *</label>
+                        <Field type="text" name="aadhaarNumber" placeholder="Enter 12-digit Aadhaar number"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.aadhaarNumber && touched.aadhaarNumber ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="aadhaarNumber" component="div" className="text-red-500 text-xs" />
                       </div>
 
                       {/* Address */}
-                      <div className="space-y-2">
-                        <label className="block text-sm font-semibold text-gray-700">
-                          Address *
-                        </label>
-                        <Field
-                          as="textarea"
-                          name="address"
-                          rows="3"
-                          placeholder="Enter complete address"
-                          className={`w-full px-4 py-3 rounded-lg border-2 transition-colors duration-200 focus:outline-none resize-none ${
-                            errors.address && touched.address
-                              ? 'border-red-300 focus:border-red-500'
-                              : 'border-gray-200 focus:border-blue-500'
-                          }`}
-                        />
-                        <ErrorMessage
-                          name="address"
-                          component="div"
-                          className="text-red-500 text-sm font-medium"
-                        />
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-gray-700">Address *</label>
+                        <Field type="text" name="address" placeholder="Enter complete address"
+                          className={`w-full px-3 py-2 text-sm rounded-lg border-2 transition-colors duration-200 focus:outline-none ${
+                            errors.address && touched.address ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-blue-500'
+                          }`} />
+                        <ErrorMessage name="address" component="div" className="text-red-500 text-xs" />
                       </div>
                     </div>
                   </div>

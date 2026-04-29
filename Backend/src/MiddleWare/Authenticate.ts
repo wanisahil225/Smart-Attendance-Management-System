@@ -49,3 +49,27 @@ export const authenticateAttendance = async (  req: Request,  res: Response,  ne
     next(error);
   }
 };
+
+// Only allows users with role === 'admin' (Super Admin / HOD)
+export const requireSuperAdmin = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const token = req.headers.token as string;
+    if (!token) {
+      return res.status(401).json({ message: "Token not found" });
+    }
+    const decoded = jwt.verify(token, "secret") as JwtPayload;
+    const record = await UserModel.findByPk(decoded.id);
+    
+    if (record && record.getDataValue('role') === 'admin') {
+      res.locals.user = record;
+      next();
+    } else {
+      return res.status(403).json({ message: "Access denied. Only HOD/Super Admin can perform this action." });
+    }
+  } catch (error) {
+    if (error instanceof JsonWebTokenError) {
+      return res.status(401).json({ message: "Token error" });
+    }
+    next(error);
+  }
+};

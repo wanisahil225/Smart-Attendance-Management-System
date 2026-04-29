@@ -79,7 +79,7 @@ const Header = ({ isDarkMode = false, onLogout }) => {
               fontWeight="bold"
               sx={{ color: isDarkMode ? '#fff' : '#1f2937' }}
             >
-              School Attendance
+              Smart Attendance
             </Typography>
             <Typography variant="caption" sx={{ color: isDarkMode ? '#d1d5db' : '#4b5563' }}>
               Biometric Management System

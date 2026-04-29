@@ -46,7 +46,7 @@ const StudentAttendance = () => {
         day: date.date(),
         dayOfWeek: date.format('dddd'),
         date: record.Date,
-        status: record.Status === 'sunday' ? 'weekend' : record.Status,
+        status: record.Status === 'sunday' ? 'weekend' : (record.Status === 'upcoming' ? 'upcoming' : record.Status),
         inTime: null,
         outTime: null,
         holidayName: record.Status === 'holiday' ? record.Description : null,
@@ -54,12 +54,26 @@ const StudentAttendance = () => {
       };
     });
 
+    // Decode student info from JWT token
+    let studentName = 'N/A';
+    let studentClass = 'N/A';
+    try {
+      const token = localStorage.getItem('token');
+      if (token) {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        studentName = [payload.studentName, payload.parentage].filter(Boolean).join(' ') || payload.name || 'N/A';
+        studentClass = payload.class || 'N/A';
+      }
+    } catch (e) {
+      console.error('Error decoding token:', e);
+    }
+
     return {
       monthName,
       year,
       student: {
-        name: "John Doe",        // Replace with actual data
-        class: "Grade 10"        // Replace with actual data
+        name: studentName,
+        class: studentClass
       },
       statistics: {
         presentDays,
@@ -79,7 +93,6 @@ const StudentAttendance = () => {
       setLoading(true);
       // Corrected API endpoint
       const response = await apiInstance.get(`/attendance/${year}/${month}`);
-      debugger
       // Transform API data to match component structure
       const transformedData = transformAttendanceData(response.data, year, month);
       
@@ -153,6 +166,8 @@ const StudentAttendance = () => {
         return <FaUserClock className="text-yellow-500" />;
       case 'weekend':
         return <FaCalendarAlt className="text-gray-400" />;
+      case 'upcoming':
+        return <FaCalendarAlt className="text-gray-300" />;
       default:
         return <FaTimesCircle className="text-gray-400" />;
     }
@@ -170,6 +185,8 @@ const StudentAttendance = () => {
         return 'bg-yellow-100 border-yellow-200 text-yellow-800';
       case 'weekend':
         return 'bg-gray-100 border-gray-200 text-gray-600';
+      case 'upcoming':
+        return 'bg-gray-50 border-gray-100 text-gray-400';
       default:
         return 'bg-gray-100 border-gray-200 text-gray-600';
     }

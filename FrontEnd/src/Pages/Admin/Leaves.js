@@ -19,7 +19,7 @@ const Leaves = () => {
 
   // Fetch classes on mount
   useEffect(() => {
-    apiInstance.get("/classes")
+    apiInstance.get("/leave/classes")
       .then(res => setClasses(res.data))
       .catch(err => console.error("Error fetching classes:", err));
   }, []);
@@ -171,12 +171,12 @@ const Leaves = () => {
                           <div className="flex items-center">
                             <div className="flex-shrink-0 h-8 w-8 bg-blue-100 rounded-full flex items-center justify-center">
                               <span className="text-blue-600 font-medium text-sm">
-                                {leave.student?.studentName?.charAt(0) || 'S'}
+                                {(leave.student?.studentName || 'S').charAt(0)}
                               </span>
                             </div>
                             <div className="ml-3">
                               <div className="text-sm font-medium text-gray-900">
-                                {leave.student?.studentName || 'Unknown Student'}
+                                {[leave.student?.studentName, leave.student?.parentage].filter(Boolean).join(' ') || 'Unknown Student'}
                               </div>
                             </div>
                           </div>
@@ -375,7 +375,7 @@ const Leaves = () => {
                               </div>
                               <div className="ml-3">
                                 <div className="text-sm font-medium text-gray-900">
-                                  {leave.student?.studentName || 'Unknown Student'}
+                                  {[leave.student?.studentName, leave.student?.parentage].filter(Boolean).join(' ') || 'Unknown Student'}
                                 </div>
                               </div>
                             </div>
@@ -413,7 +413,7 @@ const Leaves = () => {
         )}
       </div>
       
-      <style jsx>{`
+      <style>{`
         .line-clamp-2 {
           display: -webkit-box;
           -webkit-line-clamp: 2;
